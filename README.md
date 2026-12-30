@@ -11,9 +11,9 @@ image, font, audio or network assets are loaded at runtime.
 
 - **Android APK:** [BattleDraw.apk — latest release](https://github.com/ms32108/battle-draw/releases/latest)
   — v1.0.0, ~100 KB, signed, Android 7.0+ (API 24), targets API 34, **no permissions requested**.
-- **In a browser:** [ms32108.github.io/battle-draw](https://ms32108.github.io/battle-draw/)
-  — the exact same game as one standalone offline HTML file, also in this repo at
-  [`dist/BattleDraw.html`](dist/BattleDraw.html).
+- **In a browser:** open [`dist/BattleDraw.html`](dist/BattleDraw.html) (also attached to the
+  release) — the exact same game as one standalone offline HTML file. Double-click it to play;
+  it works from a phone browser, a USB stick or any static web host with no server needed.
 - **Privacy:** the app and the game make no network requests, show no ads and collect no
   data. The only data stored on the device are two local settings flags (sound on/off and
   whether the hint was dismissed).
@@ -131,7 +131,6 @@ node tools/verify.mjs                                      # initial state + win
 app/                 game source (template.html, style.css, js/*)
 android/             WebView app shell + resources (icons in res/mipmap-*)
 dist/                BattleDraw.html, preview.png (the APK is attached to Releases)
-docs/                GitHub Pages build (copy of BattleDraw.html as index.html)
 tools/               cdp.mjs, test scripts, make_icon.py
 build_web.py         inlines CSS+JS into one HTML
 build_apk.sh         aapt2 -> javac -> d8 -> zipalign -> apksigner
