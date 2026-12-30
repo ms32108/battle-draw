@@ -1,0 +1,20 @@
+# Local build cache, signing keys and secrets — never commit these
+.build/
+*.keystore
+*.jks
+keystore.pass
+.env
+.env.*
+*.pem
+
+# Generated development artefacts (test screenshots, inlined HTML, local APK build)
+build/
+dist/*.apk
+dist/*.idsig
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
