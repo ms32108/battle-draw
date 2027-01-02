@@ -19,7 +19,7 @@ try {
   await b.drag(80, 420, 330, 420, 20);
   await b.sleep(200);
   const s1 = await state();
-  log('after drag (bear)', { before: s0.counts, after: s1.counts });
+  log('after drag', { before: s0.counts.total, after: s1.counts.total, red: s1.counts.red, blue: s1.counts.blue });
   await b.screenshot('build/ui_1_painted.png');
 
   // 3. pause
@@ -33,12 +33,13 @@ try {
   p = await rect('#btnErase'); await b.tap(p[0], p[1]);
   const s2 = await state();
   await b.drag(80, 420, 200, 420, 14);
+  await b.sleep(150);
   const s3 = await state();
   log('eraser', { eraser: s2.eraser, before: s2.counts.total, after: s3.counts.total });
   p = await rect('#btnErase'); await b.tap(p[0], p[1]);
   log('eraser off', (await state()).eraser);
 
-  // 5. teams toggle
+  // 5. teams toggle (started in team battle -> now free-for-all)
   p = await rect('#btnTeam'); await b.tap(p[0], p[1]);
   await b.sleep(150);
   log('team toggle', await state());
@@ -50,24 +51,24 @@ try {
   await b.sleep(150);
   await b.tap(p[0], p[1]);
   await b.sleep(150);
-  log('clear', { armedLabel: armed, after: (await state()).counts });
+  log('clear', { armedLabel: armed, after: (await state()).counts.total });
 
-  // 7. mythical dragon paint (FFA), unpause
+  // 7. mythical brush paint (FFA), unpause
   p = await rect('#tabs .tab', 2); await b.tap(p[0], p[1]);
   p = await rect('#brushes .brush', 0); await b.tap(p[0], p[1]);
   const s4 = await state();
   await b.drag(120, 300, 300, 600, 25);
   await b.sleep(100);
   const s5 = await state();
-  log('dragon paint', { cat: s4.curCat, brush: s4.curBrush, counts: s5.counts });
+  log('mythical paint', { cat: s4.curCat, brush: s4.curBrush, total: s5.counts.total });
   await b.sleep(1800);
   await b.screenshot('build/ui_4_ffa_battle.png');
 
   // 8. rotate to landscape
   await b.setViewport(915, 412);
-  await b.sleep(400);
+  await b.sleep(500);
   const s6 = await state();
-  log('landscape', { w: s6.viewW, h: s6.viewH, counts: s6.counts });
+  log('landscape', { w: s6.viewW, h: s6.viewH, total: s6.counts.total });
   await b.screenshot('build/ui_5_landscape.png');
 
   console.log('LOGS:', b.logs.filter(l => !/AudioContext/.test(l)).join('\n') || '(none)');

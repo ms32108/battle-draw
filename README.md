@@ -1,96 +1,93 @@
 # Battle Draw — offline Android app
 
-![Battle Draw preview](dist/preview.png)
+![Battle Draw](dist/preview.png)
 
-A self-contained, fully offline "draw armies and watch them fight" sandbox inspired by
-[neal.fun/battle-draw](https://neal.fun/battle-draw/). Not affiliated with or endorsed by
-Neal.fun or Neal Agarwal. Every sprite, icon and sound effect is generated in code — no
-image, font, audio or network assets are loaded at runtime.
+A **port of the real [neal.fun/battle-draw](https://neal.fun/battle-draw/)** packaged as a
+fully offline Android app. The game logic, WebGL2 renderer, UI, artwork, icon sheets,
+fonts and all recorded sound clips are the original site files — this is not a remake or
+inspired clone. Only the network-dependent delivery is replaced with local assets inside
+the APK.
 
-## Download & play
+Not affiliated with or endorsed by Neal.fun or Neal Agarwal. See [License](#license).
 
-- **Android APK:** [BattleDraw.apk — latest release](https://github.com/ms32108/battle-draw/releases/latest)
-  — v1.0.0, ~100 KB, signed, Android 7.0+ (API 24), targets API 34, **no permissions requested**.
-- **In a browser:** open [`dist/BattleDraw.html`](dist/BattleDraw.html) (also attached to the
-  release) — the exact same game as one standalone offline HTML file. Double-click it to play;
-  it works from a phone browser, a USB stick or any static web host with no server needed.
-- **Privacy:** the app and the game make no network requests, show no ads and collect no
-  data. The only data stored on the device are two local settings flags (sound on/off and
-  whether the hint was dismissed).
+## Download & install
 
-## Install the APK
+- **Android APK:** [`dist/BattleDraw.apk`](dist/BattleDraw.apk) — version 2.0.0,
+  ~3.8 MB, signed (APK Signature Scheme v2 + v3), Android 7.0+ (API 24), target SDK 34,
+  **no permissions requested**, needs no internet connection.
+- Package: `com.antigem.battledraw`.
 
-1. On your phone, open the [latest release](https://github.com/ms32108/battle-draw/releases/latest)
-   and download `BattleDraw.apk` (or copy it to the phone from a computer).
-2. Open it with the file manager and allow "Install unknown apps" for that file manager when
-   prompted. It is signed with a self-signed key (APK Signature Scheme v2 + v3), requests no
-   permissions, and needs no internet connection.
-3. Launch **Battle Draw** from the app drawer. It opens on a ready-made demo battle.
+Install by opening the APK on a phone and allowing "Install unknown apps" for the file
+manager when prompted. Launch **Battle Draw** from the app drawer.
 
-## What you get
+The APK contains the complete game. There is no standalone HTML release: the real game
+loads separate engine chunks, icon sheets, fonts and 257 audio files, so those are bundled
+as files inside the APK and served locally to the WebView.
 
-- Signed installable Android app (package `com.antigem.battledraw`, min Android 7.0 / API 24,
-  target API 34, **no permissions requested**, ~105 KB).
-- The exact same game as one standalone HTML file (`dist/BattleDraw.html`) that works offline
-  in any modern browser — double-click to play.
-- `app/` — readable source (`template.html`, `style.css`, `js/units.js`, `js/audio.js`,
-  `js/sprites.js`, `js/engine.js`, `js/ui.js`).
-- `android/` — tiny WebView shell (`MainActivity.java`, manifest, resources, launcher icons).
-- `tools/` — Pillow icon generator, headless-Chromium test/balance scripts, build helpers.
+### Run the same snapshot in a desktop browser
 
-## Gameplay
+The `game/` directory is the complete offline site snapshot. Serve it locally (the game
+needs WebGL2):
 
-1. Pick a tab — **Army**, **Animals**, **Mythical** or **Terrain** — and choose a brush.
-2. Tap or drag on the paper field to paint units / terrain. Paint is spaced automatically
-   while dragging so you get a line of fighters instead of one blob.
-3. They fight on their own. Use **Teams** to switch between:
-   - **Team battle (default, highlighted):** left half is RED, right half is BLUE.
-   - **Free-for-all:** every unit kind is its own faction (soldiers ally with soldiers, etc.).
-4. Toolbar: **Pause** (freeze while you draw), **Sound** (mute toggle), **Eraser** (remove
-   units/terrain), **Teams**, **Clear** (tap twice to confirm).
+```bash
+python3 -m http.server 8765 --directory game
+# open http://localhost:8765/battle-draw/
+```
 
-The app opens with a ready-made demo battle (Red knights, archers, mage & cavalry vs Blue
-zombies, wolves, bear & dragon) so it is alive from the first second.
+## What is included
 
-### Brushes (21)
+- `game/` — offline snapshot of the live site:
+  - `game/_nuxt/29037b0.js` — current game engine (WebGL2 renderer, simulation, UI),
+    byte-identical to the live site's `/_nuxt/29037b0.js`; `ab2f90f.js` is the optional
+    WebGPU renderer chunk.
+  - `game/_nuxt/` — Nuxt runtime, app chunks, SSR state/payload/manifest, Roboto woff2
+    fonts.
+  - `game/battle-draw/sounds/` — the real `index.json` plus all 257 MP3 files (87
+    non-empty sound keys).
+  - `game/battle-draw/icons/` — all 12 icon sheets (`count`, `tool`, `phone-tool`,
+    `highlight` at `@1x/@2x/@3x`).
+  - `game/battle-draw/logo.svg`, `game/general/logos/default.svg`, `game/favicons/battle-draw.png`
+    and bundled Luckiest Guy / Roboto fonts.
+  - `game/battle-draw/index.html` — the site HTML/CSS with Google Fonts and analytics
+    links replaced by local files and a CSP added.
+- `android/` — minimal fullscreen WebView shell (`MainActivity.java`, manifest, resources,
+  launcher icons). Requests to `https://appassets.androidplatform.net/` are served from
+  `assets/` in the APK via `shouldInterceptRequest()`; no network permission is requested.
+- `android/src/com/antigem/battledraw/MainActivity.java` — sets up WebView with JavaScript,
+  DOM storage, hardware acceleration, media playback, and serves every game/asset request
+  from the APK. URL navigation away from the game is disabled.
+- `build_web.py` — validates the snapshot (chunks, fonts, all sound files, all icon
+  sheets) and stages it into `build/site/`.
+- `build_apk.sh` — no-Gradle Android build: `aapt2` → `javac` → `d8` → `zipalign` →
+  `apksigner`, producing `dist/BattleDraw.apk`.
+- `app/` — previous implementation (not used by the build; kept for reference).
+- `tools/` — helper scripts and the headless-Chromium CDP probe used during development.
 
-- **Army:** Soldier, Archer, Sniper, Grenadier (lobbed AoE bombs), Flamer (cone fire),
-  Roman (throws one pilum, then melee), Cavalry (charge bonus), Ninja, Knight (armoured),
-  Zombie.
-- **Animals:** Wolf, Bear (cleaving claws), Eagle (flying).
-- **Mythical:** Dragon (flying fire breath), Giant (sweeping club), Mage (homing orbs),
-  Ghost (phases through terrain, dodges).
-- **Terrain:** Tree (blocks movement), Rock (blocks movement + shots), Water (blocks ground
-  movement), Lava (burn damage, ground units avoid it).
+### How the offline delivery works
 
-Flying units ignore terrain; ground units route around obstacles; ranged units back away
-when crowded; big units knock enemies back. Health bars appear when hurt and a winner banner
-pops up when only one faction is left.
+The original page uses these network resources: Google Fonts, Plausible analytics,
+Google/Playwire ads, its own ES/webpack chunks, Nuxt payload/manifest, icon sheets and
+MP3s. In this port:
 
-### Controls
+- all site assets are served from the APK under the same URL paths;
+- external fonts are bundled locally (Luckiest Guy + Roboto woff2);
+- Google Fonts/analytics links were removed from the HTML and a strict CSP
+  (`default-src 'none'; connect-src 'self'`) blocks external ad/analytics requests;
+- no `INTERNET` permission is declared, so the app cannot access the network.
 
-| Action | Touch / mouse | Keyboard (desktop) |
-| --- | --- | --- |
-| Paint | tap / drag on field | click / drag |
-| Switch tab | tap a tab | `1`–`4` |
-| Pause | ⏸ / ▶ button | `Space` |
-| Erase mode | eraser button | `E` |
-| Teams on/off | Teams button | `T` |
-| Mute | speaker button | `M` |
-| Clear (desktop) | Clear twice | `C` |
-
-Works in portrait and landscape; layouts adapt to small screens down to 360×640 and 800×360.
+The game itself is unmodified: same engine, simulation, rendering, unit data, input
+handling and audio. The app starts directly on the game.
 
 ## Rebuild from source
 
-Everything builds without Gradle or Android Studio — a plain shell script drives the Android
-SDK command-line tools (this is how the released APK was built, on-device in Termux).
-
 Prerequisites: `bash`, JDK 17+, `aapt2`, `d8`, `apksigner`, `zipalign`, `zip`, `python3`.
-In Termux: `pkg install openjdk-17 aapt2 d8 apksigner zipalign zip python3`.
+In Termux:
 
-The Android platform jar is not vendored — fetch Android 14 (API 34) and place its
-`android.jar` at `.build/android.jar`:
+```bash
+pkg install openjdk-17 aapt2 d8 apksigner zipalign zip python3
+```
+
+Place Android 14 (API 34) `android.jar` at `.build/android.jar`:
 
 ```bash
 mkdir -p .build
@@ -102,42 +99,36 @@ rm platform-34-ext7_r03.zip
 Then build:
 
 ```bash
-python3 tools/make_icon.py     # regenerate launcher icons (needs Pillow)
-bash build_apk.sh              # builds dist/BattleDraw.apk and verifies the signature
-python3 build_web.py           # builds build/index.html only
+python3 build_web.py          # validate game/ and stage build/site/
+bash build_apk.sh             # build + sign dist/BattleDraw.apk
 ```
 
 The first `build_apk.sh` run creates a local signing key in `.build/battledraw.keystore`
 and stores a random password in `.build/keystore.pass`. Both are git-ignored; never commit
-them. To use your own key/password, set `BATTLEDRAW_KS_PASS` before running. Optional:
+them. To use your own password, set `BATTLEDRAW_KS_PASS` before running. Optional:
 `VERSION_CODE` and `VERSION_NAME` override the manifest values.
 
-### Tests (headless Chromium + Node 22, no npm packages)
+The APK is built for API 24+ and verified with:
 
 ```bash
-python3 build_web.py
-node tools/test_battle.mjs "file://$PWD/build/index.html"  # demo battle + screenshots
-node tools/simtest.mjs     "file://$PWD/build/index.html"  # fast-forward balance matrix
-node tools/test_ui.mjs                                     # touch UI end-to-end test
-node tools/verify.mjs                                      # initial state + win banner
+apksigner verify --print-certs --verbose dist/BattleDraw.apk
 ```
 
-`tools/cdp.mjs` looks for `chromium-browser` on `PATH` (override with `CHROME_BIN`) and uses
-`TMPDIR` for its temporary profile. `tools/simtest.mjs` etc. write screenshots into `build/`.
+## Notes on testing
 
-## Project layout
-
-```
-app/                 game source (template.html, style.css, js/*)
-android/             WebView app shell + resources (icons in res/mipmap-*)
-dist/                BattleDraw.html, preview.png (the APK is attached to Releases)
-tools/               cdp.mjs, test scripts, make_icon.py
-build_web.py         inlines CSS+JS into one HTML
-build_apk.sh         aapt2 -> javac -> d8 -> zipalign -> apksigner
-```
+The game requires WebGL2 (and optionally WebGPU). At runtime the game reports
+`"This game needs WebGL2, which this browser does not support."` on browsers or
+environments without WebGL2. On this build machine the headless Chromium test browser has
+no WebGL2/WebGPU support, so interactive rendering could not be captured here; the full
+Nuxt boot, game component mount, all 257 MP3 fetches and all 12 icon sheet loads were
+verified over the local snapshot server, and the APK contains every staged asset
+byte-for-byte. On a real Android WebView with hardware WebGL2 the engine follows the same
+code path as the live site.
 
 ## License
 
-[MIT](LICENSE) for the code in this repository. Battle Draw (neal.fun) is a separate project
-by Neal Agarwal; this is an original, unaffiliated implementation of a similar paint-and-battle
-toy.
+The build wrapper in this repository is provided under [MIT](LICENSE). Battle Draw and all
+bundled game code, artwork, fonts, icons, audio and other assets remain the property of
+their original author (Neal Agarwal / Neal.fun) and are included only to preserve an
+offline copy of the exact game. This project is not affiliated with or endorsed by
+Neal.fun.

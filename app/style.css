@@ -106,6 +106,50 @@ body:not(.sound-off) .ic-snd-off{display:none}
 }
 #paused.show{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1)}
 
+/* ---------- team battle start button + report card ---------- */
+#btnStart{
+  position:absolute;left:50%;bottom:58px;transform:translateX(-50%);
+  z-index:7;display:none;
+  border:3px solid var(--ink);border-radius:999px;
+  background:var(--gold);color:var(--ink);
+  font-weight:900;font-size:17px;letter-spacing:.4px;
+  padding:12px 30px 13px;box-shadow:0 5px 0 var(--ink);
+  animation:pulse 1.4s ease-in-out infinite;
+}
+#btnStart.show{display:block}
+#btnStart:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 var(--ink)}
+@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+#result{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:9;display:none;width:min(430px,88%);max-height:72%;overflow-y:auto;
+  background:var(--paper);border:3px solid var(--ink);border-radius:16px;
+  box-shadow:0 7px 0 var(--ink),0 18px 40px rgba(0,0,0,.28);
+  padding:13px 15px 15px;
+}
+#result.show{display:block}
+.r-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+#rTitle{font-weight:900;font-size:20px;letter-spacing:.4px;line-height:1.1}
+#rTitle.red{color:var(--red-d)}
+#rTitle.blue{color:var(--blue-d)}
+#btnNewBattle{height:33px;font-size:12px;padding:0 11px;flex:0 0 auto}
+.r-sub{font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:8px}
+.r-cols{display:flex;gap:10px;margin-bottom:8px}
+.r-col{flex:1 1 0;min-width:0;border:2px solid rgba(43,37,32,.22);border-radius:10px;padding:7px 9px;background:rgba(255,255,255,.4)}
+.r-col.red{border-color:rgba(165,48,42,.45)}
+.r-col.blue{border-color:rgba(44,79,166,.45)}
+.r-col b{display:block;font-size:12px;font-weight:900;margin-bottom:4px}
+.r-col.red b{color:var(--red-d)}
+.r-col.blue b{color:var(--blue-d)}
+.r-col ul{list-style:none;margin:0;padding:0;font-size:11.5px;font-weight:700;line-height:1.45}
+.r-col li{display:flex;justify-content:space-between;gap:4px}
+.r-col li span{color:var(--ink-soft);font-weight:800;flex:0 0 auto}
+.r-hl{font-size:11.5px;font-weight:800;background:rgba(255,208,68,.3);border-radius:9px;padding:6px 9px;margin-top:5px;line-height:1.35}
+@media (max-height:430px){
+  #result{max-height:86%;padding:9px 11px 11px}
+  #rTitle{font-size:17px}
+  #btnStart{bottom:44px;padding:9px 22px 10px;font-size:15px}
+}
+
 /* ---------- bottom dock ---------- */
 #dock{
   position:relative;z-index:5;flex:0 0 auto;

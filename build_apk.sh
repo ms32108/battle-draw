@@ -20,8 +20,8 @@ OUT_APK="$ROOT/dist/BattleDraw.apk"
 KS="$BUILD/battledraw.keystore"
 KS_PASS_FILE="$BUILD/keystore.pass"
 KS_ALIAS="battledraw"
-VERSION_CODE="${VERSION_CODE:-1}"
-VERSION_NAME="${VERSION_NAME:-1.0.0}"
+VERSION_CODE="${VERSION_CODE:-2}"
+VERSION_NAME="${VERSION_NAME:-2.0.0}"
 
 if [ ! -f "$ANDROID_JAR" ]; then
   echo "!! Missing $ANDROID_JAR" >&2
@@ -52,13 +52,13 @@ elif [ -z "${BATTLEDRAW_KS_PASS:-}" ]; then
 fi
 KS_PASS="$BATTLEDRAW_KS_PASS"
 
-echo "==> 1/8 Building self-contained HTML"
+echo "==> 1/8 Staging offline game snapshot"
 python3 build_web.py
 
 echo "==> 2/8 Staging assets"
 rm -rf "$BUILD/assets" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex" "$BUILD/res.zip" "$BUILD/base.apk" "$BUILD/aligned.apk"
 mkdir -p "$BUILD/assets" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex"
-cp "$ROOT/build/index.html" "$BUILD/assets/index.html"
+cp -R "$ROOT/build/site/." "$BUILD/assets/"
 
 echo "==> 3/8 Compiling resources with aapt2"
 aapt2 compile --dir "$ROOT/android/res" -o "$BUILD/res.zip"

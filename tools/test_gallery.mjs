@@ -1,31 +1,33 @@
 // Paint every brush on the field (grid) to inspect sprites & icons.
 import { launch } from './cdp.mjs';
-const url = process.argv[2];
+const url = process.argv[2] || 'file://' + process.cwd() + '/build/index.html';
 const b = await launch({ width: 412, height: 915, url });
 try {
   const res = await b.eval(`(() => {
-    const U = BD_UI, E = BD_ENGINE, D = BD_DATA;
+    const U = BD_UI, E = BD_ENGINE_API, D = BD_DATA;
     U.setPaused(true);
     U.clearNow();
-    const cats = ['army', 'animals', 'mythical', 'terrain'];
     const W = U.getState().viewW, H = U.getState().viewH;
-    const rows = { army: 5, animals: 2, mythical: 2, terrain: 2 };
-    const step = Math.floor((H - 90) / 11);
-    let y = 78;
+    const cols = 3;
+    const total = D.ORDER.length;
+    const rows = Math.ceil(total / cols);
+    const stepY = Math.floor((H - 40) / rows);
     const info = [];
-    for (const cat of cats) {
-      U.setCategory(cat);
-      const ids = D.ORDER.filter(id => D.UNITS[id].cat === cat);
-      ids.forEach((id, i) => {
-        const cx = i % 2 === 0 ? Math.round(W * 0.26) : Math.round(W * 0.72);
-        const cy = y + Math.floor(i / 2) * step;
+    let idx = 0;
+    for (const cat of D.CATS) {
+      U.setCategory(cat.id);
+      const ids = D.ORDER.filter(id => D.UNITS[id].cat === cat.id && !D.UNITS[id].hidden);
+      for (const id of ids) {
+        const col = idx % cols, row = Math.floor(idx / cols);
+        const cx = Math.round(W * (0.17 + col * 0.33));
+        const cy = Math.round(24 + row * stepY);
         U.selectBrush(id);
         U.paintAt(cx, cy);
-        info.push([id, cx, cy, E.counts().total, E.counts().terrain]);
-      });
-      y += rows[cat] * step;
+        info.push([id, cx, cy, U.getState().counts.total]);
+        idx++;
+      }
     }
-    return JSON.stringify({ counts: E.counts(), step, info });
+    return JSON.stringify({ counts: E.counts(), total, rows, info });
   })()`);
   console.log(res);
   await b.sleep(600);

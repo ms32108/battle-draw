@@ -1,133 +1,234 @@
-/* Battle Draw – unit & terrain definitions */
+/* Battle Draw v2 – roster, stats and terrain definitions (aligned with the web game) */
 (function () {
   'use strict';
 
   var CATS = [
-    { id: 'army',     name: 'Army',     color: '#c6554b' },
-    { id: 'animals',  name: 'Animals',  color: '#4f9a57' },
-    { id: 'mythical', name: 'Mythical', color: '#8657c9' },
-    { id: 'terrain',  name: 'Terrain',  color: '#8a6a45' }
+    { id: 'army',      name: 'Army',     color: '#c6554b' },
+    { id: 'creatures', name: 'Animals',  color: '#4f9a57' },
+    { id: 'mythical',  name: 'Mythical', color: '#8657c9' },
+    { id: 'terrain',   name: 'Terrain',  color: '#8a6a45' }
   ];
 
-  /* attack types:
-     slash, stab, arrow, sniper, bomb, flame, pilum, orb, breath, sweep, bite, claw */
+  /* World radius includes the 1.1x view scale used by the web game. */
   var UNITS = {
-    /* ---------------- ARMY ---------------- */
+    /* ------------------------------ ARMY ------------------------------ */
     soldier: {
-      id: 'soldier', name: 'Soldier', cat: 'army', kind: 'unit',
-      hp: 62, dmg: 11, range: 34, cd: 0.78, speed: 46, r: 11,
-      attack: 'slash', keep: 0, color: '#7f8da3', body: '#6f87b5', trim: '#c9d2de'
-    },
-    archer: {
-      id: 'archer', name: 'Archer', cat: 'army', kind: 'unit',
-      hp: 40, dmg: 10, range: 185, cd: 1.15, speed: 42, r: 10,
-      attack: 'arrow', keep: 82, projSpeed: 330, color: '#5f9e63', body: '#4f8f58', trim: '#e7d9a8'
-    },
-    sniper: {
-      id: 'sniper', name: 'Sniper', cat: 'army', kind: 'unit',
-      hp: 32, dmg: 26, range: 330, cd: 3.3, speed: 36, r: 10,
-      attack: 'sniper', keep: 140, projSpeed: 950, color: '#3f7f8c', body: '#3d6b64', trim: '#23302e'
-    },
-    grenadier: {
-      id: 'grenadier', name: 'Grenadier', cat: 'army', kind: 'unit',
-      hp: 60, dmg: 28, range: 180, cd: 2.3, speed: 38, r: 11,
-      attack: 'bomb', keep: 105, projSpeed: 230, splash: 44, color: '#c07a3a', body: '#8a6a3f', trim: '#e2b24c'
+      id: 'soldier', name: 'Soldier', cat: 'army', kind: 'unit', ai: 'rifle',
+      brushSpacing: 21.12, color: '#3a6ed8', r: 9.5, hp: 100, mass: 1,
+      walk: 106, run: 152, accel: 780, strength: 0.6, sight: 360, keep: 110,
+      range: 235, cd: 0.62, dmg: 9, proj: 'bullet', projSpeed: 760, iceGrip: 0.15, flammability: 0.3
     },
     flamethrower: {
-      id: 'flamethrower', name: 'Flamer', cat: 'army', kind: 'unit',
-      hp: 64, dmg: 5, range: 92, cd: 0.14, speed: 36, r: 11,
-      attack: 'flame', keep: 52, color: '#e0662f', body: '#7d4a34', trim: '#ff9b30'
+      id: 'flamethrower', name: 'Flamethrower', cat: 'army', kind: 'unit', ai: 'flame',
+      brushSpacing: 21.12, color: '#2c2d33', r: 9.5, hp: 100, mass: 1.1,
+      walk: 99, run: 145, accel: 720, strength: 0.9, sight: 260, keep: 55,
+      range: 108, cone: 0.52, dps: 30, cd: 0.12, iceGrip: 0.15, flammability: 0
+    },
+    sniper: {
+      id: 'sniper', name: 'Sniper', cat: 'army', kind: 'unit', ai: 'sniper',
+      brushSpacing: 21.12, color: '#b8a06c', r: 9.5, hp: 80, mass: 1,
+      walk: 73, run: 112, accel: 480, strength: 0.5, sight: 480, keep: 250,
+      range: 440, cd: 3.0, dmg: 70, proj: 'bullet', projSpeed: 2600, iceGrip: 0.15, flammability: 0.3
     },
     roman: {
-      id: 'roman', name: 'Roman', cat: 'army', kind: 'unit',
-      hp: 74, dmg: 11, range: 36, cd: 0.82, speed: 44, r: 11,
-      attack: 'slash', pilumDmg: 18, color: '#b23a3a', body: '#a83232', trim: '#e3c05a'
+      id: 'roman', name: 'Roman', cat: 'army', kind: 'unit', ai: 'roman',
+      brushSpacing: 18.98, color: '#bd282d', r: 9.5, hp: 130, mass: 1.4,
+      walk: 59, run: 119, accel: 360, strength: 0.9, sight: 330, keep: 0,
+      range: 28, cd: 0.75, dmg: 12.5, shield: 0.45, pilumDmg: 26, pilumRange: 155,
+      iceGrip: 0.15, flammability: 0.25
+    },
+    grenadier: {
+      id: 'grenadier', name: 'Grenadier', cat: 'army', kind: 'unit', ai: 'grenade',
+      brushSpacing: 21.12, color: '#60acb2', r: 9.5, hp: 100, mass: 1,
+      walk: 92, run: 145, accel: 660, strength: 0.7, sight: 360, keep: 135,
+      range: 215, minRange: 95, cd: 3.0, dmg: 66, splash: 52, projSpeed: 260,
+      iceGrip: 0.15, flammability: 0.3
+    },
+    archer: {
+      id: 'archer', name: 'Archer', cat: 'army', kind: 'unit', ai: 'arrow',
+      brushSpacing: 21.12, color: '#ab87c4', r: 9.5, hp: 80, mass: 1,
+      walk: 99, run: 145, accel: 700, strength: 0.55, sight: 400, keep: 175,
+      range: 250, cd: 1.15, dmg: 9, proj: 'arrow', projSpeed: 430, iceGrip: 0.15, flammability: 0.35
     },
     cavalry: {
-      id: 'cavalry', name: 'Cavalry', cat: 'army', kind: 'unit',
-      hp: 112, dmg: 16, range: 42, cd: 0.9, speed: 82, r: 15, space: 34,
-      attack: 'stab', charge: 2.0, color: '#8a5fb8', body: '#6f4a9a', trim: '#d9c7ee'
+      id: 'cavalry', name: 'Cavalry', cat: 'army', kind: 'unit', ai: 'cavalry',
+      brushSpacing: 34, color: '#8a5fb8', r: 14.8, hp: 200, mass: 4.5,
+      walk: 82, run: 200, maxSpeed: 330, accel: 340, turn: 2.2, strength: 1.8, sight: 400,
+      keep: 0, range: 38, cd: 0.8, dmg: 22, chargeBonus: 1.5, knock: 170,
+      iceGrip: 0.05, flammability: 0.4
     },
     ninja: {
-      id: 'ninja', name: 'Ninja', cat: 'army', kind: 'unit',
-      hp: 42, dmg: 12, range: 32, cd: 0.55, speed: 72, r: 10,
-      attack: 'slash', dodge: 0.15, color: '#454b5c', body: '#2f3442', trim: '#e0544b'
+      id: 'ninja', name: 'Ninja', cat: 'army', kind: 'unit', ai: 'ninja',
+      brushSpacing: 21.12, color: '#383a48', r: 9, hp: 55, mass: 0.85,
+      walk: 121, run: 215, accel: 1200, strength: 0.8, sight: 400, keep: 0,
+      range: 26, cd: 0.42, dmg: 10, starDmg: 7, starCd: 1.0, starRange: 165,
+      evade: 0.15, iceGrip: 0.15, flammability: 0.35
     },
-    knight: {
-      id: 'knight', name: 'Knight', cat: 'army', kind: 'unit',
-      hp: 100, dmg: 12, range: 36, cd: 0.85, speed: 38, r: 12,
-      attack: 'slash', armor: 0.3, color: '#4f6fb8', body: '#4a67a8', trim: '#cfd8ea'
+
+    /* ---------------------------- ANIMALS ----------------------------- */
+    boar: {
+      id: 'boar', name: 'Boar', cat: 'creatures', kind: 'unit', ai: 'boar',
+      brushSpacing: 38.4, color: '#906241', r: 14.8, hp: 260, mass: 4,
+      walk: 24, run: 175, maxSpeed: 290, accel: 270, turn: 1.6, strength: 1.0, sight: 420,
+      keep: 0, range: 34, cd: 0.75, dmg: 13, chargeBonus: 1.6, knock: 200,
+      iceGrip: 0.15, flammability: 0.9
     },
+    rat: {
+      id: 'rat', name: 'Rat', cat: 'creatures', kind: 'unit', ai: 'rat',
+      brushSpacing: 11, color: '#7c7068', r: 5.1, hp: 22, mass: 0.3,
+      walk: 66, run: 132, accel: 700, strength: 0.25, sight: 300, keep: 0,
+      range: 16, cd: 0.42, dmg: 3.4, plague: 7, swims: true, iceGrip: 0.15, flammability: 1
+    },
+    ant: {
+      id: 'ant', name: 'Ant', cat: 'creatures', kind: 'unit', ai: 'ant',
+      brushSpacing: 14, color: '#963a28', r: 5.7, hp: 30, mass: 0.6,
+      walk: 53, run: 110, accel: 600, strength: 0.3, sight: 230, keep: 0,
+      range: 16, cd: 0.5, dmg: 4.2, swims: true, iceGrip: 0.15, flammability: 0.8
+    },
+    ape: {
+      id: 'ape', name: 'Ape', cat: 'creatures', kind: 'unit', ai: 'ape',
+      brushSpacing: 28, color: '#8b8a96', r: 14.8, hp: 210, mass: 2.2,
+      walk: 99, run: 204, accel: 900, strength: 1.6, sight: 360, keep: 0,
+      range: 32, cd: 0.75, dmg: 22, rockDmg: 16, rockCd: 2.6, rockRange: 200,
+      iceGrip: 1, flammability: 0.7
+    },
+    alligator: {
+      id: 'alligator', name: 'Alligator', cat: 'creatures', kind: 'unit', ai: 'gator',
+      brushSpacing: 50, color: '#5c743e', r: 16.5, hp: 380, mass: 3,
+      walk: 37, run: 150, lungeSpeed: 210, accel: 700, strength: 1.7, sight: 300, keep: 0,
+      range: 34, cd: 0.75, dmg: 24, swims: true, waterSpeed: 1.25,
+      iceGrip: 0.15, flammability: 0.2
+    },
+    piranha: {
+      id: 'piranha', name: 'Piranha', cat: 'creatures', kind: 'unit', ai: 'piranha',
+      brushSpacing: 9, color: '#808a96', r: 4.6, hp: 18, mass: 0.3,
+      walk: 24, run: 165, accel: 600, strength: 0.3, sight: 240, keep: 0,
+      range: 15, cd: 0.28, dmg: 4.5, aquatic: true, swims: true, waterSpeed: 1.35,
+      iceGrip: 0.15, flammability: 0
+    },
+    snake: {
+      id: 'snake', name: 'Snake', cat: 'creatures', kind: 'unit', ai: 'snake',
+      brushSpacing: 38, color: '#8fa25f', r: 6, hp: 70, mass: 0.8,
+      walk: 69, run: 174, accel: 750, strength: 0.7, sight: 360, keep: 0,
+      range: 24, cd: 0.6, dmg: 9, poison: 4, swims: true, iceGrip: 0.15, flammability: 0.5
+    },
+    cheetah: {
+      id: 'cheetah', name: 'Cheetah', cat: 'creatures', kind: 'unit', ai: 'cheetah',
+      brushSpacing: 38.6, color: '#e2ac4a', r: 14, hp: 170, mass: 1.6,
+      walk: 52, run: 360, accel: 950, turn: 4, strength: 0.9, sight: 480, keep: 0,
+      range: 30, cd: 0.5, dmg: 13, stalk: 210, iceGrip: 0.6, flammability: 0.7
+    },
+
+    /* ---------------------------- MYTHICAL ---------------------------- */
     zombie: {
-      id: 'zombie', name: 'Zombie', cat: 'army', kind: 'unit',
-      hp: 46, dmg: 7, range: 30, cd: 1.05, speed: 27, r: 11,
-      attack: 'claw', color: '#6e9c4c', body: '#7fa35a', trim: '#4d6b3c'
+      id: 'zombie', name: 'Zombie', cat: 'mythical', kind: 'unit', ai: 'zombie',
+      brushSpacing: 21.12, color: '#6a9658', r: 9.5, hp: 160, mass: 1,
+      walk: 72, run: 185, accel: 330, strength: 0.5, sight: 300, keep: 0,
+      range: 26, cd: 0.85, dmg: 8.5, infect: true, undead: true, faction: 'undead',
+      iceGrip: 0.15, flammability: 0.6
     },
-
-    /* ---------------- ANIMALS ---------------- */
-    wolf: {
-      id: 'wolf', name: 'Wolf', cat: 'animals', kind: 'unit',
-      hp: 36, dmg: 9, range: 28, cd: 0.55, speed: 86, r: 10,
-      attack: 'bite', color: '#8f7a63', body: '#8b857c', trim: '#5a554f'
-    },
-    bear: {
-      id: 'bear', name: 'Bear', cat: 'animals', kind: 'unit',
-      hp: 165, dmg: 21, range: 38, cd: 1.15, speed: 48, r: 15, space: 36,
-      attack: 'claw', knock: 150, splash: 34, color: '#8b5a35', body: '#8a5a36', trim: '#5f3c22'
-    },
-    eagle: {
-      id: 'eagle', name: 'Eagle', cat: 'animals', kind: 'unit',
-      hp: 36, dmg: 10, range: 30, cd: 0.55, speed: 92, r: 10,
-      attack: 'claw', flying: true, dodge: 0.15, color: '#d8a52b', body: '#b3742a', trim: '#f4f1e6'
-    },
-
-    /* ---------------- MYTHICAL ---------------- */
-    dragon: {
-      id: 'dragon', name: 'Dragon', cat: 'mythical', kind: 'unit',
-      hp: 240, dmg: 6, range: 112, cd: 0.2, speed: 56, r: 22, space: 74,
-      attack: 'breath', keep: 72, flying: true, color: '#c93a3a', body: '#b63636', trim: '#f2b23a'
-    },
-    giant: {
-      id: 'giant', name: 'Giant', cat: 'mythical', kind: 'unit',
-      hp: 440, dmg: 42, range: 58, cd: 1.7, speed: 34, r: 24, space: 58,
-      attack: 'sweep', splash: 62, knock: 230, color: '#7a7a86', body: '#8a7f72', trim: '#5b5148'
+    slime: {
+      id: 'slime', name: 'Slime', cat: 'mythical', kind: 'unit', ai: 'slime',
+      brushSpacing: 32, color: '#ec68a8', r: 14.3, hp: 220, mass: 2,
+      walk: 60, run: 185, accel: 1400, strength: 0.8, sight: 300, keep: 0,
+      range: 32, cd: 0.8, dmg: 11, split: true, iceGrip: 0.15, flammability: 0.15
     },
     mage: {
-      id: 'mage', name: 'Mage', cat: 'mythical', kind: 'unit',
-      hp: 50, dmg: 18, range: 175, cd: 1.7, speed: 35, r: 11,
-      attack: 'orb', keep: 100, projSpeed: 185, splash: 30, color: '#7a55d6', body: '#5e42a8', trim: '#ffd044'
+      id: 'mage', name: 'Mage', cat: 'mythical', kind: 'unit', ai: 'mage',
+      brushSpacing: 22, color: '#9642b0', r: 9.5, hp: 75, mass: 1,
+      walk: 66, run: 121, accel: 500, strength: 0.9, sight: 360, keep: 185,
+      range: 280, cd: 1.9, dmg: 26, splash: 38, projSpeed: 260,
+      iceGrip: 0.15, flammability: 0.35
     },
-    ghost: {
-      id: 'ghost', name: 'Ghost', cat: 'mythical', kind: 'unit',
-      hp: 56, dmg: 12, range: 34, cd: 0.8, speed: 54, r: 11,
-      attack: 'slash', dodge: 0.25, phasing: true, color: '#93b6c9', body: '#cfe3ee', trim: '#6f95aa'
+    giant: {
+      id: 'giant', name: 'Giant', cat: 'mythical', kind: 'unit', ai: 'giant',
+      brushSpacing: 52, color: '#d69884', r: 21, hp: 2200, mass: 12,
+      walk: 51, run: 82, accel: 220, strength: 6, sight: 340, keep: 0,
+      range: 48, cd: 1.45, dmg: 72, splash: 74, knock: 230, breaksWalls: true,
+      iceGrip: 1, flammability: 0.3
+    },
+    dragon: {
+      id: 'dragon', name: 'Dragon', cat: 'mythical', kind: 'unit', ai: 'dragon',
+      brushSpacing: 85, color: '#a8342e', r: 21, hp: 2600, mass: 14,
+      walk: 42, run: 94, accel: 260, strength: 7, sight: 400, keep: 95,
+      range: 165, cone: 0.46, dps: 58, biteDmg: 80, biteCd: 1.2, flying: true,
+      fireImmune: true, iceGrip: 1, flammability: 0
+    },
+    necromancer: {
+      id: 'necromancer', name: 'Necromancer', cat: 'mythical', kind: 'unit', ai: 'necro',
+      brushSpacing: 22, color: '#3a284e', r: 9.5, hp: 60, mass: 1,
+      walk: 55, run: 110, accel: 450, strength: 0.3, sight: 330, keep: 220,
+      range: 230, cd: 1.1, dmg: 8, raiseCd: 3.4, raiseRange: 460,
+      proj: 'bone', projSpeed: 380, iceGrip: 0.15, flammability: 0.5
+    },
+    yeti: {
+      id: 'yeti', name: 'Yeti', cat: 'mythical', kind: 'unit', ai: 'yeti',
+      brushSpacing: 30, color: '#608cc8', r: 15.4, hp: 340, mass: 3,
+      walk: 77, run: 165, accel: 700, strength: 1.8, sight: 370, keep: 0,
+      range: 34, cd: 0.8, dmg: 25, knock: 140, iceGrip: 1, fireImmune: 'lava',
+      iceImmune: true, flammability: 0.5
     },
 
-    /* ---------------- TERRAIN ---------------- */
+    /* ----------------------------- PROPS ------------------------------ */
+    barrel: {
+      id: 'barrel', name: 'Barrel', cat: 'terrain', kind: 'unit', ai: 'barrel', prop: true,
+      brushSpacing: 19, color: '#c8342a', r: 9.9, hp: 45, mass: 40,
+      walk: 0, run: 0, accel: 0, sight: 0, explode: 58, explodeDmg: 85, knock: 260,
+      iceGrip: 0.15, flammability: 0.9, hideCount: true
+    },
     tree: {
-      id: 'tree', name: 'Tree', cat: 'terrain', kind: 'terrain', type: 'tree',
-      r: 17, blocksMove: true, blocksShot: false, hp: 0
+      id: 'tree', name: 'Tree', cat: 'terrain', kind: 'unit', ai: 'tree', prop: true,
+      brushSpacing: 30, color: '#549246', r: 8, hp: 700, mass: 999,
+      walk: 0, run: 0, accel: 0, sight: 0, flammable: true,
+      iceGrip: 1, flammability: 0.45, hideCount: true
     },
-    rock: {
-      id: 'rock', name: 'Rock', cat: 'terrain', kind: 'terrain', type: 'rock',
-      r: 19, blocksMove: true, blocksShot: true, hp: 0
+    anthill: {
+      id: 'anthill', name: 'Anthill', cat: 'ant', kind: 'unit', ai: 'anthill', prop: true, hidden: true,
+      brushSpacing: 40, color: '#a87c54', r: 9.5, hp: 150, mass: 999,
+      walk: 0, run: 0, accel: 0, sight: 0, spawnCd: 1.7, maxAnts: 14,
+      iceGrip: 1, flammability: 0.35, hideCount: true, faction: 'ant'
     },
-    water: {
-      id: 'water', name: 'Water', cat: 'terrain', kind: 'terrain', type: 'water',
-      r: 27, blocksMove: true, blocksShot: false, hp: 0
-    },
-    lava: {
-      id: 'lava', name: 'Lava', cat: 'terrain', kind: 'terrain', type: 'lava',
-      r: 25, blocksMove: true, blocksShot: false, hp: 0, burn: 14
-    }
+
+    /* --------------------------- TERRAIN TOOLS ------------------------ */
+    wall:  { id: 'wall',  name: 'Wall',  cat: 'terrain', kind: 'terrain', ttype: 'wall',  brushSpacing: 16, color: '#666462' },
+    water: { id: 'water', name: 'Water', cat: 'terrain', kind: 'terrain', ttype: 'water', brushSpacing: 16, color: '#4a96d6' },
+    ice:   { id: 'ice',   name: 'Ice',   cat: 'terrain', kind: 'terrain', ttype: 'ice',   brushSpacing: 16, color: '#96cdeb' },
+    lava:  { id: 'lava',  name: 'Lava',  cat: 'terrain', kind: 'terrain', ttype: 'lava',  brushSpacing: 16, color: '#ec601c' },
+    mines: { id: 'mines', name: 'Mines', cat: 'terrain', kind: 'terrain', ttype: 'mines', brushSpacing: 26, color: '#606846' },
+    peel:  { id: 'peel',  name: 'Banana Peel', cat: 'terrain', kind: 'terrain', ttype: 'peel', brushSpacing: 34, color: '#fadb1a' }
   };
 
   var ORDER = [
-    'soldier', 'archer', 'sniper', 'grenadier', 'flamethrower', 'roman', 'cavalry', 'ninja', 'knight', 'zombie',
-    'wolf', 'bear', 'eagle',
-    'dragon', 'giant', 'mage', 'ghost',
-    'tree', 'rock', 'water', 'lava'
+    'soldier', 'flamethrower', 'sniper', 'roman', 'grenadier', 'archer', 'cavalry', 'ninja',
+    'boar', 'rat', 'ant', 'ape', 'alligator', 'piranha', 'snake', 'cheetah',
+    'zombie', 'slime', 'mage', 'giant', 'dragon', 'necromancer', 'yeti',
+    'wall', 'water', 'ice', 'lava', 'mines', 'peel', 'barrel', 'tree'
   ];
 
-  window.BD_DATA = { CATS: CATS, UNITS: UNITS, ORDER: ORDER };
+  /* Factions used in free-for-all. Types not listed fight as their own faction;
+     every zombie variant joins the undead. */
+  var FACTION_NAMES = {
+    undead: 'Undead', ant: 'Ants', soldier: 'Soldiers', flamethrower: 'Flamethrowers',
+    sniper: 'Snipers', roman: 'Romans', grenadier: 'Grenadiers', archer: 'Archers',
+    cavalry: 'Cavalry', ninja: 'Ninjas', boar: 'Boars', rat: 'Rats', ape: 'Apes',
+    alligator: 'Alligators', piranha: 'Piranhas', snake: 'Snakes', cheetah: 'Cheetahs',
+    slime: 'Slimes', mage: 'Mages', giant: 'Giants', dragon: 'Dragons',
+    necromancer: 'Necromancers', yeti: 'Yetis'
+  };
+
+  var PLURAL = {
+    soldier: 'Soldiers', flamethrower: 'Flamethrowers', sniper: 'Snipers', roman: 'Romans',
+    grenadier: 'Grenadiers', archer: 'Archers', cavalry: 'Cavalry', ninja: 'Ninjas',
+    boar: 'Boars', rat: 'Rats', ant: 'Ants', ape: 'Apes', alligator: 'Alligators',
+    piranha: 'Piranhas', snake: 'Snakes', cheetah: 'Cheetahs', zombie: 'Zombies',
+    slime: 'Slimes', mage: 'Mages', giant: 'Giants', dragon: 'Dragons',
+    necromancer: 'Necromancers', yeti: 'Yetis', undead: 'Undead'
+  };
+
+  window.BD_DATA = {
+    CATS: CATS, UNITS: UNITS, ORDER: ORDER,
+    FACTION_NAMES: FACTION_NAMES, PLURAL: PLURAL,
+    TEAM_COLORS: ['#f74444', '#4580f7'],
+    TEAM_NAMES: ['Red team', 'Blue team']
+  };
 })();
